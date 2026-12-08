@@ -1,280 +1,52 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111315">
-  <title>Quantum AR | Selector de producto</title>
-  <style>
-    :root{color-scheme:dark;--accent:#d5b98a;--panel:rgba(18,20,22,.92);--muted:#b9bdc2}
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090a0b;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#fff}
-    #camera{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#090a0b}
-    #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.48),transparent 25%,transparent 60%,rgba(0,0,0,.5))}
-    header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 16px) 18px 14px;display:flex;align-items:center;justify-content:space-between;z-index:4}
-    .brand{font-size:12px;letter-spacing:.22em;font-weight:800}.brand span{color:var(--accent)}
-    #state{font-size:11px;color:#e8e8e8;background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:8px 11px;backdrop-filter:blur(12px)}
-    #state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d7a957;margin-right:7px}
-    #state.ready:before{background:#68d391}#state.error:before{background:#ff6868}
-    #guide{position:fixed;z-index:3;left:50%;top:48%;transform:translate(-50%,-50%);width:min(82vw,520px);text-align:center;pointer-events:none}
-    .frame{height:clamp(105px,24vw,180px);border:1px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.10),0 0 28px rgba(0,0,0,.35);position:relative}
-    .frame:before,.frame:after{content:"";position:absolute;width:25px;height:25px;border-color:var(--accent);border-style:solid}
-    .frame:before{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:12px 0 0 0}.frame:after{right:-2px;bottom:-2px;border-width:0 3px 3px 0;border-radius:0 0 12px 0}
-    #guide p{margin:16px auto 0;font-size:13px;line-height:1.45;color:#fff;text-shadow:0 2px 8px #000;max-width:340px}
-    #targetSvg{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}
-    #targetPoly{fill:rgba(213,185,138,.08);stroke:var(--accent);stroke-width:3;vector-effect:non-scaling-stroke}
-    #productCard{position:fixed;z-index:5;display:none;width:min(88vw,350px);background:var(--panel);border:1px solid rgba(213,185,138,.75);border-radius:18px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.5);backdrop-filter:blur(16px);transform:translate(-50%,-100%)}
-    #productCard.show{display:block;animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,-94%) scale(.97)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
-    .eyebrow{font-size:9px;letter-spacing:.2em;color:var(--accent);font-weight:800;margin-bottom:7px}.productName{font-size:24px;font-weight:800;line-height:1.05;margin:0 0 5px}.productCode{font-size:14px;color:#e0e0e0;margin:0 0 12px}.productSize{font-size:12px;color:var(--muted);margin:0 0 15px}
-    #productLink{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--accent);color:#171717;font-weight:800;font-size:13px;padding:13px 14px;border-radius:11px}
-    #bottom{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:10px}
-    #message{font-size:12px;color:#f0f0f0;text-align:center;text-shadow:0 2px 8px #000;min-height:18px}
-    button{border:0;border-radius:99px;background:#f4f0e8;color:#171717;font-weight:800;font-size:14px;padding:15px 25px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.28);cursor:pointer}
-    button:disabled{opacity:.55;cursor:wait}#stopBtn{display:none;background:rgba(20,22,24,.88);border:1px solid rgba(255,255,255,.25);color:#fff}
-    #errorHelp{display:none;max-width:460px;text-align:center;color:#ffd4d4;font-size:12px;line-height:1.4;background:rgba(90,0,0,.5);padding:10px 13px;border-radius:10px}
-    #loading{position:fixed;inset:0;z-index:10;background:#101214;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
-    #loading.hidden{display:none}.loadBox{max-width:320px}.spinner{width:32px;height:32px;border:3px solid #555;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 18px}@keyframes spin{to{transform:rotate(360deg)}}
-    .loadTitle{font-weight:800;margin-bottom:8px}.loadText{font-size:12px;line-height:1.5;color:var(--muted)}
-    @media(min-width:700px){#guide{top:46%}#bottom{bottom:12px}}
-  </style>
+  <title>Detector AR de placa Quantum</title>
+  <link rel="stylesheet" href="src/assets/styles/base.css">
+  <link rel="stylesheet" href="src/assets/styles/overlay.css">
 </head>
 <body>
-  <video id="camera" autoplay muted playsinline></video>
-  <div id="shade"></div>
-  <header><div class="brand">SELECTOS <span>·</span> QUANTUM AR</div><div id="state">Cargando reconocimiento</div></header>
-  <div id="guide"><div class="frame"></div><p>Apunta la cámara hacia la etiqueta <b>Quantum</b> y mantenla completa dentro del recuadro.</p></div>
-  <svg id="targetSvg" aria-hidden="true"><polygon id="targetPoly" points=""/></svg>
-  <section id="productCard" aria-live="polite">
-    <div class="eyebrow">PRODUCTO IDENTIFICADO</div>
-    <h1 class="productName">Quantum</h1>
-    <p class="productCode">ZQT2 Gray</p>
-    <p class="productSize">60 × 120 cm · Rectificado</p>
-    <a id="productLink" href="https://tendenciainterior.com/" target="_blank" rel="noopener">Ver producto en el sitio web <span>↗</span></a>
-  </section>
-  <div id="bottom">
-    <div id="message">Cargando el motor de reconocimiento…</div>
-    <div id="errorHelp"></div>
-    <button id="startBtn" disabled>Preparando reconocimiento…</button>
-    <button id="stopBtn">Detener cámara</button>
-  </div>
-  <div id="loading"><div class="loadBox"><div class="spinner"></div><div class="loadTitle">Preparando Quantum AR</div><div class="loadText">Cargando el motor de reconocimiento visual. La primera carga puede tardar unos segundos.</div></div></div>
-  <canvas id="workCanvas" hidden></canvas>
-  <script>
-  (() => {
-    'use strict';
-    // OpenCV se carga desde CDN; no requiere instalación local.
-    const OPENCV_URLS = [
-      'https://docs.opencv.org/4.x/opencv.js',
-      'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.12.0-release.1/dist/opencv.js'
-    ];
-    const TARGET_URL = './etiqueta_quantum_referencia.jpg';
-    // Sustituye esta URL por la ficha directa del producto cuando la tengas.
-    const PRODUCT_URL = 'https://tendenciainterior.com/';
+  <main id="stage" class="stage">
+    <video id="camera" playsinline muted autoplay></video>
 
-    const video = document.getElementById('camera');
-    const canvas = document.getElementById('workCanvas');
-    const ctx = canvas.getContext('2d', {willReadFrequently:true});
-    const stateEl = document.getElementById('state');
-    const messageEl = document.getElementById('message');
-    const errorHelp = document.getElementById('errorHelp');
-    const startBtn = document.getElementById('startBtn');
-    const stopBtn = document.getElementById('stopBtn');
-    const guide = document.getElementById('guide');
-    const card = document.getElementById('productCard');
-    const targetSvg = document.getElementById('targetSvg');
-    const targetPoly = document.getElementById('targetPoly');
-    const loading = document.getElementById('loading');
-    document.getElementById('productLink').href = PRODUCT_URL;
+    <div id="ar-layer" class="ar-layer">
+      <div id="ar-outline" class="ar-outline" hidden></div>
 
-    let cvReady = false, targetReady = false, stream = null, running = false;
-    let targetGray = null, targetKeypoints = null, targetDescriptors = null, orb = null, matcher = null;
-    let rafId = 0, lastProcess = 0, lostCount = 0, found = false;
+      <article id="ar-label" class="ar-label" hidden>
+        <h2 id="ar-name" class="ar-label__title"></h2>
+        <dl class="ar-label__data">
+          <div><dt>Color</dt><dd id="ar-color"></dd></div>
+          <div><dt>Disponible</dt><dd id="ar-available"></dd></div>
+        </dl>
+        <a id="ar-link" class="ar-label__button" target="_blank" rel="noopener">Ver en sitio web</a>
+      </article>
+    </div>
 
-    function setState(text, type='') { stateEl.textContent = text; stateEl.className = type; }
-    function setMessage(text) { messageEl.textContent = text; }
-    function showError(text) { errorHelp.textContent = text; errorHelp.style.display = 'block'; }
-    function hideError() { errorHelp.style.display = 'none'; }
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
 
-    function loadOpenCV() {
-      return new Promise((resolve, reject) => {
-        let settled = false;
-        let sourceIndex = 0;
-        let pollId = 0;
-        let timeoutId = 0;
+    <section id="start-screen" class="start-screen">
+      <div class="start-screen__card">
+        <h1>Detector de placa</h1>
+        <p>Apunta la cámara a la placa plateada <strong>Quantum ZQT2 Gray 60x120 cm Rect.</strong>
+           Al reconocerla aparecerá su información en realidad aumentada.</p>
+        <ul>
+          <li>Mantén la placa horizontal y con buena luz.</li>
+          <li>Evita reflejos directos sobre el metal.</li>
+          <li>El código QR de la placa se ignora.</li>
+        </ul>
+        <button id="start-button" type="button">Activar cámara</button>
+        <p id="start-error" class="start-screen__error" hidden></p>
+      </div>
+    </section>
+  </main>
 
-        const finish = (error, instance) => {
-          if (settled) return;
-          settled = true;
-          clearInterval(pollId);
-          clearTimeout(timeoutId);
-          if (error) reject(error); else resolve(instance);
-        };
-
-        const checkReady = () => {
-          // OpenCV.js crea el objeto cv antes de terminar de inicializar WebAssembly.
-          // No basta con que el archivo JavaScript haya terminado de descargarse.
-          if (window.cv && typeof window.cv.Mat === 'function' &&
-              typeof window.cv.ORB_create === 'function') {
-            finish(null, window.cv);
-            return true;
-          }
-          return false;
-        };
-
-        const tryNextSource = () => {
-          if (settled) return;
-          if (sourceIndex >= OPENCV_URLS.length) {
-            finish(new Error('No se pudo descargar OpenCV.js desde los servidores disponibles. Comprueba tu conexión o vuelve a intentarlo.'));
-            return;
-          }
-          const url = OPENCV_URLS[sourceIndex++];
-          setMessage('Descargando motor de reconocimiento…');
-          const script = document.createElement('script');
-          script.async = true;
-          script.src = url;
-          script.onload = () => {
-            setMessage('Inicializando el motor visual…');
-            // El runtime WASM puede inicializarse antes o después del evento load.
-            // Por eso comprobamos repetidamente la API real, no solo el evento.
-            if (checkReady()) return;
-            pollId = setInterval(() => {
-              if (checkReady()) return;
-            }, 150);
-            script.onerror = null;
-          };
-          script.onerror = () => {
-            script.remove();
-            tryNextSource();
-          };
-          document.head.appendChild(script);
-        };
-
-        timeoutId = setTimeout(() => {
-          finish(new Error('OpenCV.js no terminó de inicializarse en 45 segundos. La descarga del motor puede estar bloqueada por la red o el navegador. Recarga la página o prueba otra conexión.'));
-        }, 45000);
-
-        // El límite total también cubre el caso en que el CDN no responda.
-        tryNextSource();
-      });
-    }
-
-    function loadTarget() {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-          c.getContext('2d').drawImage(img,0,0);
-          const src = cv.imread(c);
-          targetGray = new cv.Mat(); cv.cvtColor(src,targetGray,cv.COLOR_RGBA2GRAY); src.delete();
-          targetKeypoints = new cv.KeyPointVector(); targetDescriptors = new cv.Mat();
-          orb = cv.ORB_create(1800);
-          const targetMask = new cv.Mat();
-          orb.detectAndCompute(targetGray,targetMask,targetKeypoints,targetDescriptors);
-          targetMask.delete();
-          if (targetDescriptors.empty() || targetKeypoints.size() < 20) { reject(new Error('La imagen de referencia no tiene suficientes detalles para reconocerla.')); return; }
-          matcher = new cv.BFMatcher(cv.NORM_HAMMING,false);
-          resolve();
-        };
-        img.onerror = () => reject(new Error('No se encontró etiqueta_quantum_referencia.jpg. Debe estar en la misma carpeta que index.html.'));
-        img.src = TARGET_URL;
-      });
-    }
-
-    function startCamera() {
-      hideError();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showError('Este navegador no permite usar la cámara. Abre la página mediante HTTPS o desde localhost.'); return;
-      }
-      startBtn.disabled = true; setMessage('Solicitando acceso a la cámara…');
-      navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})
-        .then(s => {
-          stream = s; video.srcObject = s;
-          return video.play();
-        }).then(() => {
-          running = true; guide.style.display = 'block'; startBtn.style.display = 'none'; stopBtn.style.display = 'block';
-          setState('Cámara activa','ready'); setMessage('Buscando la etiqueta Quantum…');
-          processLoop();
-        }).catch(err => {
-          startBtn.disabled = false; startBtn.style.display = 'block';
-          setState('Cámara no disponible','error');
-          const detail = err.name === 'NotAllowedError' ? 'Permiso denegado. Autoriza la cámara en el navegador y vuelve a intentarlo.' : err.name === 'NotFoundError' ? 'No se encontró una cámara disponible.' : 'No se pudo iniciar la cámara: ' + err.message;
-          setMessage('No se pudo iniciar la cámara.'); showError(detail);
-        });
-    }
-
-    function stopCamera() {
-      running = false; cancelAnimationFrame(rafId);
-      if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
-      found = false; card.classList.remove('show'); targetSvg.style.display = 'none';
-      stopBtn.style.display = 'none'; startBtn.style.display = 'block'; startBtn.disabled = false;
-      guide.style.display = 'block'; setState('Reconocimiento listo','ready'); setMessage('Pulsa iniciar para volver a escanear.');
-    }
-
-    function processLoop(ts=0) {
-      if (!running) return;
-      rafId = requestAnimationFrame(processLoop);
-      if (ts - lastProcess < 220 || video.readyState < 2 || !video.videoWidth) return;
-      lastProcess = ts;
-      const maxW = 960, scale = Math.min(1,maxW/video.videoWidth);
-      canvas.width = Math.round(video.videoWidth*scale); canvas.height = Math.round(video.videoHeight*scale);
-      ctx.drawImage(video,0,0,canvas.width,canvas.height);
-      let src=null, gray=null, frameKp=null, frameDesc=null, knn=null, srcPts=null, dstPts=null, mask=null, H=null, sceneCorners=null;
-      try {
-        src = cv.imread(canvas); gray = new cv.Mat(); cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
-        frameKp = new cv.KeyPointVector(); frameDesc = new cv.Mat();
-        const frameMask = new cv.Mat();
-        orb.detectAndCompute(gray,frameMask,frameKp,frameDesc);
-        frameMask.delete();
-        if (frameDesc.empty()) { noMatch(); return; }
-        knn = new cv.DMatchVectorVector(); matcher.knnMatch(targetDescriptors,frameDesc,knn,2);
-        const good=[];
-        for(let i=0;i<knn.size();i++) { const pair=knn.get(i); if(pair.size()>=2){const a=pair.get(0),b=pair.get(1); if(a.distance < .73*b.distance) good.push(a);} }
-        if(good.length < 12) { noMatch(); return; }
-        srcPts = cv.matFromArray(good.length,1,cv.CV_32FC2,good.flatMap(m=>{const p=targetKeypoints.get(m.queryIdx).pt;return [p.x,p.y];}));
-        dstPts = cv.matFromArray(good.length,1,cv.CV_32FC2,good.flatMap(m=>{const p=frameKp.get(m.trainIdx).pt;return [p.x,p.y];}));
-        mask = new cv.Mat(); H = cv.findHomography(srcPts,dstPts,cv.RANSAC,5,mask);
-        if(H.empty()) { noMatch(); return; }
-        let inliers=0; for(let i=0;i<mask.rows;i++) if(mask.data[i]) inliers++;
-        if(inliers < 9 || inliers/good.length < .30) { noMatch(); return; }
-        const w=targetGray.cols,h=targetGray.rows;
-        const corners=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,w,0,w,h,0,h]);
-        sceneCorners=new cv.Mat(); cv.perspectiveTransform(corners,sceneCorners,H); corners.delete();
-        const pts=[]; for(let i=0;i<4;i++) pts.push([sceneCorners.data32F[i*2],sceneCorners.data32F[i*2+1]]);
-        showMatch(pts,canvas.width,canvas.height); found=true; lostCount=0;
-      } catch(e) { console.warn('Quantum AR frame:',e); noMatch(); }
-      finally { [src,gray,frameKp,frameDesc,knn,srcPts,dstPts,mask,H,sceneCorners].forEach(x=>{if(x && x.delete)x.delete();}); }
-    }
-
-    function noMatch() {
-      lostCount++;
-      if(lostCount>3 && found) { found=false; card.classList.remove('show'); targetSvg.style.display='none'; guide.style.display='block'; setMessage('Etiqueta no visible. Vuelve a apuntar hacia Quantum.'); setState('Buscando etiqueta','ready'); }
-    }
-
-    function showMatch(points,w,h) {
-      const rect=video.getBoundingClientRect();
-      const factor=Math.min(rect.width/video.videoWidth,rect.height/video.videoHeight);
-      const renderedW=video.videoWidth*factor, renderedH=video.videoHeight*factor;
-      const offX=rect.left+(rect.width-renderedW)/2, offY=rect.top+(rect.height-renderedH)/2;
-      const mapped=points.map(([x,y])=>[offX+x/ w*renderedW,offY+y/h*renderedH]);
-      targetPoly.setAttribute('points',mapped.map(p=>p.join(',')).join(' ')); targetSvg.style.display='block';
-      const centerX=mapped.reduce((s,p)=>s+p[0],0)/4;
-      const topY=Math.min(...mapped.map(p=>p[1]));
-      const cardX=Math.max(175,Math.min(window.innerWidth-175,centerX));
-      const cardY=Math.max(195,topY-12);
-      card.style.left=cardX+'px'; card.style.top=cardY+'px'; card.classList.add('show');
-      guide.style.display='none'; setState('Quantum identificado','ready'); setMessage('Producto reconocido correctamente.');
-    }
-
-    startBtn.addEventListener('click',startCamera); stopBtn.addEventListener('click',stopCamera);
-    setMessage('Conectando con el motor de reconocimiento…');
-    loadOpenCV().then(()=>{cvReady=true; return loadTarget();}).then(()=>{
-      targetReady=true; loading.classList.add('hidden'); startBtn.disabled=false; startBtn.textContent='Iniciar cámara';
-      setState('Reconocimiento listo','ready'); setMessage('Todo listo. Pulsa iniciar cámara para escanear la etiqueta.');
-    }).catch(err=>{
-      loading.classList.add('hidden'); startBtn.disabled=true; setState('Error de preparación','error');
-      setMessage('No se pudo preparar el reconocimiento.'); showError(err.message);
-    });
-    window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
-  })();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="src/assets/scripts/config.js"></script>
+  <script src="src/assets/scripts/camera.js"></script>
+  <script src="src/assets/scripts/detector.js"></script>
+  <script src="src/assets/scripts/overlay.js"></script>
+  <script src="src/assets/scripts/app.js"></script>
 </body>
 </html>

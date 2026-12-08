@@ -1,0 +1,48 @@
+.ar-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+
+.ar-outline {
+  position: absolute; left: 0; top: 0;
+  border: 2px solid #3ddc84;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 0 18px rgba(61, 220, 132, .6);
+  will-change: transform, width, height;
+}
+
+.ar-label {
+  --arrow-x: 50%;
+  position: absolute; left: 0; top: 0;
+  width: 240px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .96);
+  color: #141414;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  pointer-events: auto;
+  will-change: transform;
+}
+.ar-label::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow-x); bottom: -8px;
+  width: 16px; height: 16px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.ar-label--below::after { bottom: auto; top: -8px; }
+
+.ar-label__title { margin: 0 0 10px; font-size: 18px; }
+.ar-label__data { margin: 0 0 12px; display: grid; gap: 6px; }
+.ar-label__data div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.ar-label__data dt { color: #5b5b60; }
+.ar-label__data dd { margin: 0; font-weight: 600; }
+.ar-label__data dd.is-yes { color: #12804a; }
+.ar-label__data dd.is-no { color: #b3261e; }
+
+.ar-label__button {
+  display: block; padding: 10px;
+  border-radius: 10px;
+  background: #141414; color: #fff;
+  text-align: center; text-decoration: none;
+  font-size: 15px; font-weight: 600;
+}
+.ar-label__button:active { background: #333; }
