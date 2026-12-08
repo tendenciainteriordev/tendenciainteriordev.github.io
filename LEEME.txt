@@ -1,0 +1,19 @@
+PROTOTIPO REALIDAD AUMENTADA — QUANTUM ZQT2 GRAY
+
+Incluye:
+- index.html: página web con cámara y tarjeta de producto.
+- etiqueta_quantum_referencia.jpg: recorte de referencia de la etiqueta, excluyendo el QR.
+
+IMPORTANTE: Para que el reconocimiento de imagen funcione, MindAR necesita un archivo de destino compilado llamado quantum.mind. Este archivo no se puede derivar automáticamente desde el HTML.
+
+Preparación del target:
+1. Abre el compilador de targets de MindAR (MindAR Image Target Compiler) en el navegador.
+2. Carga etiqueta_quantum_referencia.jpg.
+3. Exporta el archivo .mind y guárdalo junto a index.html con el nombre quantum.mind.
+4. Publica ambos archivos en un hosting HTTPS.
+
+Personalización:
+- En index.html cambia PRODUCT_URL por la URL real de la ficha de Quantum.
+- Sustituye el bloque visual “Imagen del producto” por una fotografía del producto si lo deseas.
+
+La cámara requiere HTTPS (o localhost) y permiso del usuario. El QR no se utiliza como target.
