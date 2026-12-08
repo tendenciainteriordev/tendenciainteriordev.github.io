@@ -1,19 +1,39 @@
-PROTOTIPO REALIDAD AUMENTADA — QUANTUM ZQT2 GRAY
+QUANTUM AR — ENTREGA DESDE CERO
+================================
 
-Incluye:
-- index.html: página web con cámara y tarjeta de producto.
-- etiqueta_quantum_referencia.jpg: recorte de referencia de la etiqueta, excluyendo el QR.
+ARCHIVOS INCLUIDOS
+- index.html: aplicación web completa (interfaz, cámara y reconocimiento visual).
+- etiqueta_quantum_referencia.jpg: imagen de referencia recortada de la etiqueta.
 
-IMPORTANTE: Para que el reconocimiento de imagen funcione, MindAR necesita un archivo de destino compilado llamado quantum.mind. Este archivo no se puede derivar automáticamente desde el HTML.
+NO HAY QUE INSTALAR NADA.
+No necesitas Node.js, npm, MindAR, un compilador ni generar archivos .mind.
 
-Preparación del target:
-1. Abre el compilador de targets de MindAR (MindAR Image Target Compiler) en el navegador.
-2. Carga etiqueta_quantum_referencia.jpg.
-3. Exporta el archivo .mind y guárdalo junto a index.html con el nombre quantum.mind.
-4. Publica ambos archivos en un hosting HTTPS.
+REQUISITO DE CONEXIÓN
+La página carga OpenCV.js desde https://docs.opencv.org/4.x/opencv.js al abrirse.
+Por tanto, el dispositivo debe tener conexión a internet y la red debe permitir ese dominio.
 
-Personalización:
-- En index.html cambia PRODUCT_URL por la URL real de la ficha de Quantum.
-- Sustituye el bloque visual “Imagen del producto” por una fotografía del producto si lo deseas.
+PUBLICAR EN GITHUB PAGES
+1. Descomprime quantum_ar_v2.zip.
+2. Sube index.html y etiqueta_quantum_referencia.jpg juntos a la misma carpeta publicada por GitHub Pages (por ejemplo, la raíz del repositorio).
+3. Reemplaza los archivos anteriores.
+4. Abre la URL HTTPS de GitHub Pages desde el celular.
+5. Pulsa Iniciar cámara y concede permiso.
+6. Apunta a la etiqueta real Quantum. Mantén la etiqueta completa y enfocada dentro de la imagen.
 
-La cámara requiere HTTPS (o localhost) y permiso del usuario. El QR no se utiliza como target.
+PRUEBA LOCAL OPCIONAL
+No abras index.html con doble clic porque algunos navegadores bloquean la cámara en archivos locales.
+Puedes probarlo en GitHub Pages (HTTPS), o con un servidor local que sirva por localhost. No hace falta instalar nada si ya tienes un servidor local.
+
+IMPORTANTE SOBRE EL RECONOCIMIENTO
+La referencia incluida es la zona de la etiqueta con el nombre y el texto del producto; el QR no está incluido en esa referencia ni se decodifica.
+El reconocimiento se basa en características visuales (ORB + comparación de puntos + homografía). La fiabilidad depende de que la etiqueta real se parezca a la foto de referencia, esté enfocada, tenga luz suficiente y ocupe una parte razonable de la cámara. Reflejos fuertes, ángulos extremos o etiquetas distintas pueden impedir la detección.
+
+ENLACE DEL PRODUCTO
+Por ahora el botón apunta a https://tendenciainterior.com/ como destino provisional.
+Cuando tengas la URL exacta de Quantum ZQT2 Gray, cambia la constante PRODUCT_URL dentro de index.html.
+
+SOLUCIÓN DE PROBLEMAS
+- “No se pudo descargar OpenCV.js”: revisa internet o si la red bloquea docs.opencv.org.
+- “No se encontró etiqueta_quantum_referencia.jpg”: confirma que ambos archivos están juntos y en la misma carpeta publicada.
+- “Permiso denegado”: habilita cámara para el sitio en el navegador.
+- Cámara no disponible: usa HTTPS o localhost y un navegador con soporte de cámara.

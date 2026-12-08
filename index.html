@@ -1,43 +1,232 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Quantum | Realidad aumentada</title>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-    "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
-  }
-}
-</script>
-<style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17202a;background:#111}
-*{box-sizing:border-box}body{margin:0;min-height:100vh}.intro{position:fixed;z-index:5;top:0;left:0;right:0;padding:20px 22px 16px;background:linear-gradient(#111e,transparent);color:white;pointer-events:none}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.75}.intro h1{font-size:clamp(22px,5vw,32px);margin:7px 0 5px}.intro p{font-size:14px;margin:0;max-width:520px;line-height:1.45;color:#e7e7e7}.status{position:fixed;z-index:6;left:16px;right:16px;bottom:18px;text-align:center;color:white;font-size:13px;text-shadow:0 1px 5px #000;background:#111b;border:1px solid #ffffff30;border-radius:999px;padding:12px}.card{position:fixed;z-index:8;left:50%;bottom:76px;transform:translateX(-50%);width:min( calc(100% - 32px),390px);background:#fff;border-radius:18px;padding:16px;box-shadow:0 12px 40px #0005;display:none}.card.visible{display:block;animation:up .25s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}.cardtop{display:flex;gap:14px;align-items:center}.swatch{width:82px;height:82px;border-radius:12px;background:linear-gradient(135deg,#aaa49a,#77766f 48%,#c3bcb0);flex:none;display:grid;place-items:center;color:#fff;font-size:11px;text-align:center}.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#737373}.card h2{margin:4px 0;font-size:22px}.card p{margin:0;color:#5e6368;font-size:13px;line-height:1.4}.cta{display:block;text-align:center;text-decoration:none;color:white;background:#222;padding:13px 16px;border-radius:11px;font-weight:600;margin-top:15px}.note{font-size:11px;color:#777;text-align:center;margin-top:10px}.start{position:fixed;z-index:9;inset:0;background:#111e;display:grid;place-items:center;padding:24px}.startbox{max-width:420px;background:#fff;border-radius:20px;padding:25px;text-align:center}.startbox h2{margin:0 0 8px}.startbox p{color:#555;line-height:1.5;font-size:14px}.start button{border:0;background:#222;color:#fff;border-radius:12px;padding:14px 20px;font-size:15px;font-weight:600;cursor:pointer}.start small{display:block;color:#777;margin-top:12px;line-height:1.4}.hidden{display:none!important}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111315">
+  <title>Quantum AR | Selector de producto</title>
+  <style>
+    :root{color-scheme:dark;--accent:#d5b98a;--panel:rgba(18,20,22,.92);--muted:#b9bdc2}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090a0b;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#fff}
+    #camera{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#090a0b}
+    #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.48),transparent 25%,transparent 60%,rgba(0,0,0,.5))}
+    header{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 16px) 18px 14px;display:flex;align-items:center;justify-content:space-between;z-index:4}
+    .brand{font-size:12px;letter-spacing:.22em;font-weight:800}.brand span{color:var(--accent)}
+    #state{font-size:11px;color:#e8e8e8;background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:8px 11px;backdrop-filter:blur(12px)}
+    #state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d7a957;margin-right:7px}
+    #state.ready:before{background:#68d391}#state.error:before{background:#ff6868}
+    #guide{position:fixed;z-index:3;left:50%;top:48%;transform:translate(-50%,-50%);width:min(82vw,520px);text-align:center;pointer-events:none}
+    .frame{height:clamp(105px,24vw,180px);border:1px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.10),0 0 28px rgba(0,0,0,.35);position:relative}
+    .frame:before,.frame:after{content:"";position:absolute;width:25px;height:25px;border-color:var(--accent);border-style:solid}
+    .frame:before{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:12px 0 0 0}.frame:after{right:-2px;bottom:-2px;border-width:0 3px 3px 0;border-radius:0 0 12px 0}
+    #guide p{margin:16px auto 0;font-size:13px;line-height:1.45;color:#fff;text-shadow:0 2px 8px #000;max-width:340px}
+    #targetSvg{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none}
+    #targetPoly{fill:rgba(213,185,138,.08);stroke:var(--accent);stroke-width:3;vector-effect:non-scaling-stroke}
+    #productCard{position:fixed;z-index:5;display:none;width:min(88vw,350px);background:var(--panel);border:1px solid rgba(213,185,138,.75);border-radius:18px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.5);backdrop-filter:blur(16px);transform:translate(-50%,-100%)}
+    #productCard.show{display:block;animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,-94%) scale(.97)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+    .eyebrow{font-size:9px;letter-spacing:.2em;color:var(--accent);font-weight:800;margin-bottom:7px}.productName{font-size:24px;font-weight:800;line-height:1.05;margin:0 0 5px}.productCode{font-size:14px;color:#e0e0e0;margin:0 0 12px}.productSize{font-size:12px;color:var(--muted);margin:0 0 15px}
+    #productLink{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--accent);color:#171717;font-weight:800;font-size:13px;padding:13px 14px;border-radius:11px}
+    #bottom{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center;gap:10px}
+    #message{font-size:12px;color:#f0f0f0;text-align:center;text-shadow:0 2px 8px #000;min-height:18px}
+    button{border:0;border-radius:99px;background:#f4f0e8;color:#171717;font-weight:800;font-size:14px;padding:15px 25px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.28);cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}#stopBtn{display:none;background:rgba(20,22,24,.88);border:1px solid rgba(255,255,255,.25);color:#fff}
+    #errorHelp{display:none;max-width:460px;text-align:center;color:#ffd4d4;font-size:12px;line-height:1.4;background:rgba(90,0,0,.5);padding:10px 13px;border-radius:10px}
+    #loading{position:fixed;inset:0;z-index:10;background:#101214;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
+    #loading.hidden{display:none}.loadBox{max-width:320px}.spinner{width:32px;height:32px;border:3px solid #555;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 18px}@keyframes spin{to{transform:rotate(360deg)}}
+    .loadTitle{font-weight:800;margin-bottom:8px}.loadText{font-size:12px;line-height:1.5;color:var(--muted)}
+    @media(min-width:700px){#guide{top:46%}#bottom{bottom:12px}}
+  </style>
+</head>
 <body>
-<header class="intro"><div class="eyebrow">Experiencia de producto · AR</div><h1>Quantum</h1><p>Apunta la cámara hacia la etiqueta del producto para descubrir sus detalles.</p></header>
-<div id="ar-container"></div>
-<div id="status" class="status">Pulsa «Iniciar cámara» y apunta a la etiqueta.</div>
-<section id="product-card" class="card" aria-live="polite"><div class="cardtop"><div class="swatch">Imagen del<br>producto</div><div><div class="tag">Daltile · Piso cerámico</div><h2>Quantum</h2><p>ZQT2 Gray<br>60 × 120 cm · Rectificado</p></div></div><a class="cta" id="product-link" href="https://example.com/producto-quantum-zqt2-gray" target="_blank" rel="noopener">Ver producto en el sitio web ↗</a><div class="note">El enlace se puede cambiar en el archivo index.html.</div></section>
-<div id="start" class="start"><div class="startbox"><h2>Explora Quantum en realidad aumentada</h2><p>Permite el acceso a la cámara y enfoca la etiqueta. El reconocimiento utiliza la imagen de referencia, no el código QR.</p><button id="start-btn">Iniciar cámara</button><small>Requiere conexión segura (HTTPS) y permiso para usar la cámara.</small></div></div>
-<script type="module">
-import * as THREE from "three";
-import { MindARThree } from "mindar-image-three";
-// CONFIGURACIÓN: cambia PRODUCT_URL por la URL real de la ficha del producto.
-const PRODUCT_URL = 'https://example.com/producto-quantum-zqt2-gray';
-const TARGET_FILE = './quantum.mind'; // Archivo de target compilado requerido por MindAR.
-const statusEl=document.getElementById('status'), card=document.getElementById('product-card'), start=document.getElementById('start');
-document.getElementById('product-link').href=PRODUCT_URL;
-document.getElementById('start-btn').addEventListener('click', async()=>{
-  document.getElementById('start-btn').disabled=true; statusEl.textContent='Preparando cámara…';
-  try{
-    const mindar=new MindARThree({container:document.getElementById('ar-container'),imageTargetSrc:TARGET_FILE,maxTrack:1,uiLoading:'no',uiScanning:'no',uiError:'no'});
-    const anchor=mindar.addAnchor(0);
-    anchor.onTargetFound=()=>{card.classList.add('visible');statusEl.textContent='Etiqueta Quantum reconocida';};
-    anchor.onTargetLost=()=>{card.classList.remove('visible');statusEl.textContent='Busca la etiqueta Quantum con la cámara';};
-    await mindar.start(); start.classList.add('hidden'); statusEl.textContent='Apunta la cámara hacia la etiqueta Quantum';
-  }catch(e){console.error(e);statusEl.textContent='No se pudo iniciar. Revisa permisos, HTTPS y que exista quantum.mind.';document.getElementById('start-btn').disabled=false;}
-});
-</script></body></html>
+  <video id="camera" autoplay muted playsinline></video>
+  <div id="shade"></div>
+  <header><div class="brand">SELECTOS <span>·</span> QUANTUM AR</div><div id="state">Cargando reconocimiento</div></header>
+  <div id="guide"><div class="frame"></div><p>Apunta la cámara hacia la etiqueta <b>Quantum</b> y mantenla completa dentro del recuadro.</p></div>
+  <svg id="targetSvg" aria-hidden="true"><polygon id="targetPoly" points=""/></svg>
+  <section id="productCard" aria-live="polite">
+    <div class="eyebrow">PRODUCTO IDENTIFICADO</div>
+    <h1 class="productName">Quantum</h1>
+    <p class="productCode">ZQT2 Gray</p>
+    <p class="productSize">60 × 120 cm · Rectificado</p>
+    <a id="productLink" href="https://tendenciainterior.com/" target="_blank" rel="noopener">Ver producto en el sitio web <span>↗</span></a>
+  </section>
+  <div id="bottom">
+    <div id="message">Cargando el motor de reconocimiento…</div>
+    <div id="errorHelp"></div>
+    <button id="startBtn" disabled>Preparando reconocimiento…</button>
+    <button id="stopBtn">Detener cámara</button>
+  </div>
+  <div id="loading"><div class="loadBox"><div class="spinner"></div><div class="loadTitle">Preparando Quantum AR</div><div class="loadText">Cargando el motor de reconocimiento visual. La primera carga puede tardar unos segundos.</div></div></div>
+  <canvas id="workCanvas" hidden></canvas>
+  <script>
+  (() => {
+    'use strict';
+    // OpenCV se carga desde CDN; no requiere instalación local.
+    const OPENCV_URL = 'https://docs.opencv.org/4.x/opencv.js';
+    const TARGET_URL = './etiqueta_quantum_referencia.jpg';
+    // Sustituye esta URL por la ficha directa del producto cuando la tengas.
+    const PRODUCT_URL = 'https://tendenciainterior.com/';
+
+    const video = document.getElementById('camera');
+    const canvas = document.getElementById('workCanvas');
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    const stateEl = document.getElementById('state');
+    const messageEl = document.getElementById('message');
+    const errorHelp = document.getElementById('errorHelp');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const guide = document.getElementById('guide');
+    const card = document.getElementById('productCard');
+    const targetSvg = document.getElementById('targetSvg');
+    const targetPoly = document.getElementById('targetPoly');
+    const loading = document.getElementById('loading');
+    document.getElementById('productLink').href = PRODUCT_URL;
+
+    let cvReady = false, targetReady = false, stream = null, running = false;
+    let targetGray = null, targetKeypoints = null, targetDescriptors = null, orb = null, matcher = null;
+    let rafId = 0, lastProcess = 0, lostCount = 0, found = false;
+
+    function setState(text, type='') { stateEl.textContent = text; stateEl.className = type; }
+    function setMessage(text) { messageEl.textContent = text; }
+    function showError(text) { errorHelp.textContent = text; errorHelp.style.display = 'block'; }
+    function hideError() { errorHelp.style.display = 'none'; }
+
+    function loadOpenCV() {
+      return new Promise((resolve, reject) => {
+        if (window.cv && window.cv.Mat) { resolve(window.cv); return; }
+        const script = document.createElement('script');
+        script.src = OPENCV_URL;
+        script.async = true;
+        script.onerror = () => reject(new Error('No se pudo descargar OpenCV.js. Comprueba tu conexión a internet o si la red bloquea docs.opencv.org.'));
+        let settled = false;
+        const timeout = setTimeout(() => { if (!settled) reject(new Error('OpenCV tardó demasiado en cargar. Recarga la página con una conexión estable.')); }, 60000);
+        script.onload = () => {
+          if (!window.cv) { clearTimeout(timeout); reject(new Error('OpenCV se descargó, pero no se inicializó.')); return; }
+          window.cv.onRuntimeInitialized = () => { if (settled) return; settled = true; clearTimeout(timeout); resolve(window.cv); };
+          if (window.cv.Mat) { settled = true; clearTimeout(timeout); resolve(window.cv); }
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function loadTarget() {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img,0,0);
+          const src = cv.imread(c);
+          targetGray = new cv.Mat(); cv.cvtColor(src,targetGray,cv.COLOR_RGBA2GRAY); src.delete();
+          targetKeypoints = new cv.KeyPointVector(); targetDescriptors = new cv.Mat();
+          orb = cv.ORB_create(1800);
+          const targetMask = new cv.Mat();
+          orb.detectAndCompute(targetGray,targetMask,targetKeypoints,targetDescriptors);
+          targetMask.delete();
+          if (targetDescriptors.empty() || targetKeypoints.size() < 20) { reject(new Error('La imagen de referencia no tiene suficientes detalles para reconocerla.')); return; }
+          matcher = new cv.BFMatcher(cv.NORM_HAMMING,false);
+          resolve();
+        };
+        img.onerror = () => reject(new Error('No se encontró etiqueta_quantum_referencia.jpg. Debe estar en la misma carpeta que index.html.'));
+        img.src = TARGET_URL;
+      });
+    }
+
+    function startCamera() {
+      hideError();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError('Este navegador no permite usar la cámara. Abre la página mediante HTTPS o desde localhost.'); return;
+      }
+      startBtn.disabled = true; setMessage('Solicitando acceso a la cámara…');
+      navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})
+        .then(s => {
+          stream = s; video.srcObject = s;
+          return video.play();
+        }).then(() => {
+          running = true; guide.style.display = 'block'; startBtn.style.display = 'none'; stopBtn.style.display = 'block';
+          setState('Cámara activa','ready'); setMessage('Buscando la etiqueta Quantum…');
+          processLoop();
+        }).catch(err => {
+          startBtn.disabled = false; startBtn.style.display = 'block';
+          setState('Cámara no disponible','error');
+          const detail = err.name === 'NotAllowedError' ? 'Permiso denegado. Autoriza la cámara en el navegador y vuelve a intentarlo.' : err.name === 'NotFoundError' ? 'No se encontró una cámara disponible.' : 'No se pudo iniciar la cámara: ' + err.message;
+          setMessage('No se pudo iniciar la cámara.'); showError(detail);
+        });
+    }
+
+    function stopCamera() {
+      running = false; cancelAnimationFrame(rafId);
+      if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
+      found = false; card.classList.remove('show'); targetSvg.style.display = 'none';
+      stopBtn.style.display = 'none'; startBtn.style.display = 'block'; startBtn.disabled = false;
+      guide.style.display = 'block'; setState('Reconocimiento listo','ready'); setMessage('Pulsa iniciar para volver a escanear.');
+    }
+
+    function processLoop(ts=0) {
+      if (!running) return;
+      rafId = requestAnimationFrame(processLoop);
+      if (ts - lastProcess < 220 || video.readyState < 2 || !video.videoWidth) return;
+      lastProcess = ts;
+      const maxW = 960, scale = Math.min(1,maxW/video.videoWidth);
+      canvas.width = Math.round(video.videoWidth*scale); canvas.height = Math.round(video.videoHeight*scale);
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      let src=null, gray=null, frameKp=null, frameDesc=null, knn=null, srcPts=null, dstPts=null, mask=null, H=null, sceneCorners=null;
+      try {
+        src = cv.imread(canvas); gray = new cv.Mat(); cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+        frameKp = new cv.KeyPointVector(); frameDesc = new cv.Mat();
+        const frameMask = new cv.Mat();
+        orb.detectAndCompute(gray,frameMask,frameKp,frameDesc);
+        frameMask.delete();
+        if (frameDesc.empty()) { noMatch(); return; }
+        knn = new cv.DMatchVectorVector(); matcher.knnMatch(targetDescriptors,frameDesc,knn,2);
+        const good=[];
+        for(let i=0;i<knn.size();i++) { const pair=knn.get(i); if(pair.size()>=2){const a=pair.get(0),b=pair.get(1); if(a.distance < .73*b.distance) good.push(a);} }
+        if(good.length < 12) { noMatch(); return; }
+        srcPts = cv.matFromArray(good.length,1,cv.CV_32FC2,good.flatMap(m=>{const p=targetKeypoints.get(m.queryIdx).pt;return [p.x,p.y];}));
+        dstPts = cv.matFromArray(good.length,1,cv.CV_32FC2,good.flatMap(m=>{const p=frameKp.get(m.trainIdx).pt;return [p.x,p.y];}));
+        mask = new cv.Mat(); H = cv.findHomography(srcPts,dstPts,cv.RANSAC,5,mask);
+        if(H.empty()) { noMatch(); return; }
+        let inliers=0; for(let i=0;i<mask.rows;i++) if(mask.data[i]) inliers++;
+        if(inliers < 9 || inliers/good.length < .30) { noMatch(); return; }
+        const w=targetGray.cols,h=targetGray.rows;
+        const corners=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,w,0,w,h,0,h]);
+        sceneCorners=new cv.Mat(); cv.perspectiveTransform(corners,sceneCorners,H); corners.delete();
+        const pts=[]; for(let i=0;i<4;i++) pts.push([sceneCorners.data32F[i*2],sceneCorners.data32F[i*2+1]]);
+        showMatch(pts,canvas.width,canvas.height); found=true; lostCount=0;
+      } catch(e) { console.warn('Quantum AR frame:',e); noMatch(); }
+      finally { [src,gray,frameKp,frameDesc,knn,srcPts,dstPts,mask,H,sceneCorners].forEach(x=>{if(x && x.delete)x.delete();}); }
+    }
+
+    function noMatch() {
+      lostCount++;
+      if(lostCount>3 && found) { found=false; card.classList.remove('show'); targetSvg.style.display='none'; guide.style.display='block'; setMessage('Etiqueta no visible. Vuelve a apuntar hacia Quantum.'); setState('Buscando etiqueta','ready'); }
+    }
+
+    function showMatch(points,w,h) {
+      const rect=video.getBoundingClientRect();
+      const factor=Math.min(rect.width/video.videoWidth,rect.height/video.videoHeight);
+      const renderedW=video.videoWidth*factor, renderedH=video.videoHeight*factor;
+      const offX=rect.left+(rect.width-renderedW)/2, offY=rect.top+(rect.height-renderedH)/2;
+      const mapped=points.map(([x,y])=>[offX+x/ w*renderedW,offY+y/h*renderedH]);
+      targetPoly.setAttribute('points',mapped.map(p=>p.join(',')).join(' ')); targetSvg.style.display='block';
+      const centerX=mapped.reduce((s,p)=>s+p[0],0)/4;
+      const topY=Math.min(...mapped.map(p=>p[1]));
+      const cardX=Math.max(175,Math.min(window.innerWidth-175,centerX));
+      const cardY=Math.max(195,topY-12);
+      card.style.left=cardX+'px'; card.style.top=cardY+'px'; card.classList.add('show');
+      guide.style.display='none'; setState('Quantum identificado','ready'); setMessage('Producto reconocido correctamente.');
+    }
+
+    startBtn.addEventListener('click',startCamera); stopBtn.addEventListener('click',stopCamera);
+    setMessage('Cargando motor de reconocimiento…');
+    loadOpenCV().then(()=>{cvReady=true; return loadTarget();}).then(()=>{
+      targetReady=true; loading.classList.add('hidden'); startBtn.disabled=false; startBtn.textContent='Iniciar cámara';
+      setState('Reconocimiento listo','ready'); setMessage('Todo listo. Pulsa iniciar cámara para escanear la etiqueta.');
+    }).catch(err=>{
+      loading.classList.add('hidden'); startBtn.disabled=true; setState('Error de preparación','error');
+      setMessage('No se pudo preparar el reconocimiento.'); showError(err.message);
+    });
+    window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
+  })();
+  </script>
+</body>
+</html>
